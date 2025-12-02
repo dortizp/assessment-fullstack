@@ -1,0 +1,48 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+
+}
+
+model Planta {
+  id          Int    @id @default(autoincrement())
+  name        String
+
+  operaciones Operacion[]
+}
+
+model Operacion {
+  id        Int @id @default(autoincrement())
+  name      String
+  plantaId  Int
+
+  costos CostoIndirecto[]
+
+  planta Planta @relation(fields: [plantaId], references: [id])
+  
+  @@unique([name, plantaId])
+} 
+
+model Volumen {
+  id        Int  @id @default(autoincrement())
+  volumenKg Int @unique // 300, 500, 1000, 3000, 5000, 10000, 20000, 30000
+  name      String @unique // '300 kg', '500kg', '1 T', '3 T', '10 T', '20 T', '30 T'
+
+  costos      CostoIndirecto[]
+}
+
+model CostoIndirecto {
+  id          Int  @id @default(autoincrement())
+  operacionId Int
+  volumenId   Int
+  costo       Decimal @db.Decimal(10,4)
+  moneda      String @default("PEN")
+
+  operacion   Operacion @relation(fields: [operacionId], references: [id])
+  volumen     Volumen @relation(fields: [volumenId], references: [id])
+
+  @@unique([operacionId, volumenId])
+}
